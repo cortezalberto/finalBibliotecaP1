@@ -1,0 +1,464 @@
+{
+  "rubric_id": "parcial-01-biblioteca-final-dict-func",
+  "title": "Parcial I — Caso 1: Biblioteca escolar — Diccionarios, Funciones y Persistencia CSV",
+  "version": "2.0",
+  "language": "python",
+  "submission": {
+    "single_file": true,
+    "file_extension": ".py",
+    "python_version": "3.10+",
+    "notes": [
+      "Subir únicamente el archivo .py a la plataforma institucional (no repositorios ni enlaces externos).",
+      "El programa debe implementar un menú persistente con match/case y opciones para: agregar título, consultar disponibilidad, listar agotados, prestar, devolver, importar/exportar CSV, y salir.",
+      "Usar diccionario catalogo = dict[str, int] donde las claves son títulos y los valores son cantidades disponibles.",
+      "Implementar funciones modulares para cada operación de negocio y validación.",
+      "Persistencia obligatoria: cargar al iniciar desde catalogo.csv (si existe) y guardar al salir.",
+      "Manejo de excepciones SOLO para operaciones de I/O (archivos CSV).",
+      "PROHIBIDO: lambdas, programación orientada a objetos (clases)."
+    ]
+  },
+  "grading": {
+    "policy": "weighted_average",
+    "rounding": "half_up",
+    "total_points": 100
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "name": "Correctitud funcional",
+      "weight": 0.40,
+      "description": "Evalúa que todas las funcionalidades del sistema estén implementadas y funcionen correctamente según las historias de usuario (HU-001 a HU-015).",
+      "subcriteria": [
+        {
+          "id": "C1.1",
+          "name": "Agregar título (HU-001)",
+          "weight": 0.05,
+          "description": "Agrega títulos al diccionario con cantidad inicial, previene duplicados case-insensitive, normaliza espacios."
+        },
+        {
+          "id": "C1.2",
+          "name": "Consultar disponibilidad (HU-002)",
+          "weight": 0.05,
+          "description": "Consulta cantidad disponible de un título, búsqueda case-insensitive, muestra título en formato original."
+        },
+        {
+          "id": "C1.3",
+          "name": "Mostrar catálogo completo (HU-003)",
+          "weight": 0.05,
+          "description": "Lista todos los títulos ordenados alfabéticamente (case-insensitive), muestra cantidad de cada uno."
+        },
+        {
+          "id": "C1.4",
+          "name": "Listar agotados (HU-004)",
+          "weight": 0.05,
+          "description": "Identifica y lista títulos con cantidad exactamente igual a 0."
+        },
+        {
+          "id": "C1.5",
+          "name": "Registrar préstamo (HU-005)",
+          "weight": 0.05,
+          "description": "Decrementa cantidad disponible, valida disponibilidad suficiente, cantidad > 0."
+        },
+        {
+          "id": "C1.6",
+          "name": "Registrar devolución (HU-006)",
+          "weight": 0.05,
+          "description": "Incrementa cantidad disponible, valida cantidad > 0, no valida correspondencia con préstamos previos."
+        },
+        {
+          "id": "C1.7",
+          "name": "Persistencia: cargar al iniciar (HU-007)",
+          "weight": 0.03,
+          "description": "Carga automática desde catalogo.csv al iniciar, maneja archivo inexistente sin error, omite filas inválidas con avisos."
+        },
+        {
+          "id": "C1.8",
+          "name": "Persistencia: guardar al salir (HU-008)",
+          "weight": 0.03,
+          "description": "Guarda automáticamente al salir (opción 0), formato CSV válido, maneja Ctrl+C gracefully."
+        },
+        {
+          "id": "C1.9",
+          "name": "Importar catálogo (HU-009)",
+          "weight": 0.02,
+          "description": "Importa CSV con modos 'replace' y 'merge', en merge mantiene valores existentes en conflictos."
+        },
+        {
+          "id": "C1.10",
+          "name": "Exportar catálogo (HU-010)",
+          "weight": 0.02,
+          "description": "Exporta catálogo a archivo CSV especificado, crea directorios si es necesario."
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "Cumplimiento de restricciones técnicas",
+      "weight": 0.20,
+      "description": "Evalúa el cumplimiento estricto de las restricciones técnicas del proyecto.",
+      "subcriteria": [
+        {
+          "id": "C2.1",
+          "name": "Uso correcto de diccionarios",
+          "weight": 0.05,
+          "description": "Estructura catalogo = dict[str, int] correctamente implementada y mantenida."
+        },
+        {
+          "id": "C2.2",
+          "name": "Modularización con funciones",
+          "weight": 0.05,
+          "description": "Funciones modulares para validación, persistencia, lógica de negocio y menú. Funciones privadas con prefijo _."
+        },
+        {
+          "id": "C2.3",
+          "name": "Prohibición de lambdas",
+          "weight": 0.025,
+          "description": "NO debe usar funciones lambda. Si se detecta lambda, penalización del 100% de este subcriterio."
+        },
+        {
+          "id": "C2.4",
+          "name": "Prohibición de POO",
+          "weight": 0.025,
+          "description": "NO debe usar clases ni programación orientada a objetos. Si se detecta 'class', penalización del 100% de este subcriterio."
+        },
+        {
+          "id": "C2.5",
+          "name": "Uso de match/case para menú",
+          "weight": 0.03,
+          "description": "Menú implementado con match/case (Python 3.10+), no con if/elif/else."
+        },
+        {
+          "id": "C2.6",
+          "name": "Excepciones solo para I/O",
+          "weight": 0.04,
+          "description": "Excepciones usadas ÚNICAMENTE para operaciones de archivos CSV (try/except), NO para control de flujo de validaciones."
+        },
+        {
+          "id": "C2.7",
+          "name": "Solo CSV, no otros formatos",
+          "weight": 0.02,
+          "description": "Persistencia exclusivamente en formato CSV, no JSON, pickle, u otros."
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Validaciones y robustez",
+      "weight": 0.15,
+      "description": "Evalúa la implementación de validaciones según reglas de negocio (RN-001 a RN-062).",
+      "subcriteria": [
+        {
+          "id": "C3.1",
+          "name": "Validación de títulos",
+          "weight": 0.03,
+          "description": "Títulos no vacíos (RN-001), normalización de espacios (RN-004, RN-059-061)."
+        },
+        {
+          "id": "C3.2",
+          "name": "Validación de cantidades",
+          "weight": 0.03,
+          "description": "Cantidades >= 0 para agregar (RN-002), > 0 para prestar/devolver (RN-015, RN-020)."
+        },
+        {
+          "id": "C3.3",
+          "name": "Prevención de duplicados",
+          "weight": 0.02,
+          "description": "No permite títulos duplicados con búsqueda case-insensitive (RN-003)."
+        },
+        {
+          "id": "C3.4",
+          "name": "Validación de disponibilidad en préstamos",
+          "weight": 0.03,
+          "description": "No permite prestar más ejemplares de los disponibles (RN-016)."
+        },
+        {
+          "id": "C3.5",
+          "name": "Verificación de existencia",
+          "weight": 0.02,
+          "description": "Verifica que el título exista antes de operar (RN-014, RN-019)."
+        },
+        {
+          "id": "C3.6",
+          "name": "Búsqueda case-insensitive (HU-014)",
+          "weight": 0.02,
+          "description": "Todas las búsquedas usan casefold() para comparaciones Unicode-aware (RN-056-058)."
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "Interacción y usabilidad",
+      "weight": 0.10,
+      "description": "Evalúa la calidad de la interfaz de usuario y mensajes (HU-012, HU-013).",
+      "subcriteria": [
+        {
+          "id": "C4.1",
+          "name": "Menú persistente",
+          "weight": 0.02,
+          "description": "Menú se muestra continuamente hasta seleccionar opción 0 (RN-047)."
+        },
+        {
+          "id": "C4.2",
+          "name": "Manejo de opciones inválidas",
+          "weight": 0.02,
+          "description": "Opciones inválidas muestran mensaje claro y vuelven al menú."
+        },
+        {
+          "id": "C4.3",
+          "name": "Mensajes claros y específicos",
+          "weight": 0.03,
+          "description": "Mensajes con prefijos [OK], [Aviso], [Error] según corresponda (RN-051-055)."
+        },
+        {
+          "id": "C4.4",
+          "name": "Mensajes contextuales",
+          "weight": 0.02,
+          "description": "Mensajes incluyen información relevante (cantidades, títulos afectados)."
+        },
+        {
+          "id": "C4.5",
+          "name": "Manejo de Ctrl+C",
+          "weight": 0.01,
+          "description": "Captura KeyboardInterrupt gracefully (RN-033, RN-050)."
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "name": "Estructura y legibilidad del código",
+      "weight": 0.10,
+      "description": "Evalúa la calidad del código en términos de organización y claridad.",
+      "subcriteria": [
+        {
+          "id": "C5.1",
+          "name": "Nombres descriptivos",
+          "weight": 0.03,
+          "description": "Variables y funciones con nombres claros y significativos en español."
+        },
+        {
+          "id": "C5.2",
+          "name": "Organización funcional",
+          "weight": 0.03,
+          "description": "Código organizado en secciones: utilidades, persistencia, negocio, menú."
+        },
+        {
+          "id": "C5.3",
+          "name": "Indentación y formato",
+          "weight": 0.02,
+          "description": "Indentación consistente, espaciado apropiado, PEP 8 básico."
+        },
+        {
+          "id": "C5.4",
+          "name": "Documentación",
+          "weight": 0.02,
+          "description": "Docstrings en funciones clave, comentarios en secciones principales."
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "Casos de prueba y casos borde",
+      "weight": 0.05,
+      "description": "Evalúa el manejo de escenarios normales y extremos.",
+      "subcriteria": [
+        {
+          "id": "C6.1",
+          "name": "Catálogo vacío",
+          "weight": 0.01,
+          "description": "Maneja correctamente operaciones con catálogo vacío."
+        },
+        {
+          "id": "C6.2",
+          "name": "Títulos agotados (cantidad = 0)",
+          "weight": 0.01,
+          "description": "Conserva títulos con cantidad 0, no los elimina del catálogo."
+        },
+        {
+          "id": "C6.3",
+          "name": "Préstamo sin disponibilidad",
+          "weight": 0.01,
+          "description": "Rechaza préstamos cuando no hay ejemplares disponibles."
+        },
+        {
+          "id": "C6.4",
+          "name": "CSV inválido",
+          "weight": 0.01,
+          "description": "Omite filas con datos inválidos, continúa con filas válidas (RN-027)."
+        },
+        {
+          "id": "C6.5",
+          "name": "Conflictos en merge",
+          "weight": 0.01,
+          "description": "Maneja conflictos correctamente en importación merge (RN-035)."
+        }
+      ]
+    }
+  ],
+  "global_descriptors": {
+    "Excelente": "90–100: Cumple todos los criterios sin fallas; todas las HU implementadas correctamente; validaciones exhaustivas; código modular y claro; maneja todos los casos borde; NO usa estructuras prohibidas.",
+    "Muy Bueno": "80–89: Cumple la mayoría de criterios; HU principales funcionan correctamente; validaciones adecuadas; pequeños desajustes no críticos; estilo mayormente claro.",
+    "Aprobado": "60–79: Cumple funcionalidades básicas; algunas HU incompletas o con fallos menores; validación parcial; legibilidad aceptable.",
+    "Insuficiente": "<60: Incumple criterios fundamentales; errores que impiden el uso normal; omite restricciones técnicas; validaciones ausentes o incorrectas."
+  },
+  "penalties": [
+    {
+      "id": "P1",
+      "description": "Nota máxima 50% si usa lambdas",
+      "condition": "detected_lambda",
+      "penalty_type": "max_score_cap",
+      "max_score": 50
+    },
+    {
+      "id": "P2",
+      "description": "Nota máxima 50% si usa clases (POO)",
+      "condition": "detected_class",
+      "penalty_type": "max_score_cap",
+      "max_score": 50
+    },
+    {
+      "id": "P3",
+      "description": "Nota máxima 30% si usa TANTO lambdas COMO clases",
+      "condition": "detected_lambda_and_class",
+      "penalty_type": "max_score_cap",
+      "max_score": 30
+    },
+    {
+      "id": "P4",
+      "description": "−15% si no conserva títulos con cantidad 0 (los elimina del diccionario)",
+      "condition": "removes_zero_quantity_items",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 15
+    },
+    {
+      "id": "P5",
+      "description": "−20% si no implementa persistencia (carga/guardado CSV)",
+      "condition": "no_persistence",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 20
+    },
+    {
+      "id": "P6",
+      "description": "−15% si no usa match/case para el menú (usa if/elif/else en su lugar)",
+      "condition": "no_match_case",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 15
+    },
+    {
+      "id": "P7",
+      "description": "−10% si usa excepciones para control de flujo (no solo I/O)",
+      "condition": "exceptions_for_flow_control",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 10
+    },
+    {
+      "id": "P8",
+      "description": "−10% si no implementa búsqueda case-insensitive",
+      "condition": "no_case_insensitive_search",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 10
+    },
+    {
+      "id": "P9",
+      "description": "−5% si el menú no es persistente (termina después de cada operación)",
+      "condition": "non_persistent_menu",
+      "penalty_type": "percentage_reduction",
+      "penalty_percent": 5
+    }
+  ],
+  "mandatory_fail_conditions": [
+    {
+      "id": "MFC1",
+      "pattern": "\\blambda\\b.*:",
+      "max_final_score": 50,
+      "reason": "Se detectó uso de función lambda (prohibida): la nota final NO puede superar 50%.",
+      "detection_notes": "Buscar patrón 'lambda' seguido de ':' en código (excluyendo comentarios y strings)."
+    },
+    {
+      "id": "MFC2",
+      "pattern": "\\bclass\\s+\\w+",
+      "max_final_score": 50,
+      "reason": "Se detectó uso de clases/POO (prohibida): la nota final NO puede superar 50%.",
+      "detection_notes": "Buscar patrón 'class' seguido de identificador en código (excluyendo comentarios y strings)."
+    },
+    {
+      "id": "MFC3",
+      "combined_conditions": ["detected_lambda", "detected_class"],
+      "max_final_score": 30,
+      "reason": "Se detectaron AMBAS estructuras prohibidas (lambda Y class): la nota final NO puede superar 30%."
+    },
+    {
+      "id": "MFC4",
+      "condition": "no_dictionary_usage",
+      "max_final_score": 40,
+      "reason": "No usa diccionarios como estructura principal (requisito obligatorio): la nota final NO puede superar 40%."
+    },
+    {
+      "id": "MFC5",
+      "condition": "no_functions",
+      "max_final_score": 40,
+      "reason": "No usa funciones para modularizar (requisito obligatorio): la nota final NO puede superar 40%."
+    }
+  ],
+  "scoring_instructions": [
+    "1. Evaluar cada subcriterio asignando puntaje según su peso específico.",
+    "2. Sumar puntajes de subcriterios para obtener puntaje de cada criterio.",
+    "3. Calcular nota final ponderada (0-100) según pesos de criterios principales.",
+    "4. Aplicar penalizaciones porcentuales (P4-P9) de forma multiplicativa sobre la nota.",
+    "5. Verificar mandatory_fail_conditions (MFC1-MFC5) y aplicar el cap más restrictivo si corresponde.",
+    "6. Redondear a entero más cercano (half_up).",
+    "7. La detección de estructuras prohibidas debe basarse en análisis del código real (sin comentarios ni strings).",
+    "8. Documentar claramente en el feedback qué criterios no se cumplieron y por qué."
+  ],
+  "evidence_requirements": [
+    "Captura de pantalla o video mostrando ejecución completa del menú",
+    "Prueba de agregar título y consultar disponibilidad",
+    "Prueba de préstamo con validación de disponibilidad insuficiente",
+    "Prueba de listar agotados",
+    "Prueba de persistencia: cerrar y reabrir la aplicación verificando que los datos persisten",
+    "Prueba de importación con modo merge mostrando resolución de conflictos",
+    "Archivo catalogo.csv generado por el programa"
+  ],
+  "user_stories_reference": {
+    "file": "HISTORIAS_USUARIOS.md",
+    "total_stories": 15,
+    "epics": [
+      "Épica 1: Gestión de Catálogo (HU-001 a HU-004)",
+      "Épica 2: Gestión de Préstamos y Devoluciones (HU-005 a HU-006)",
+      "Épica 3: Persistencia de Datos (HU-007 a HU-011)",
+      "Épica 4: Usabilidad y Experiencia de Usuario (HU-012 a HU-013)",
+      "Épica 5: Validación y Robustez (HU-014 a HU-015)"
+    ],
+    "business_rules_count": 62,
+    "key_rules": [
+      "RN-003: No duplicados (case-insensitive)",
+      "RN-016: No prestar más de lo disponible",
+      "RN-022: Devoluciones no validan préstamos previos",
+      "RN-035: MERGE mantiene valores existentes",
+      "RN-056-058: Búsquedas case-insensitive con casefold()"
+    ]
+  },
+  "technical_requirements_summary": {
+    "allowed": [
+      "Diccionarios (dict[str, int])",
+      "Funciones modulares",
+      "Excepciones (solo para I/O de archivos)",
+      "CSV (módulo csv de stdlib)",
+      "Listas (para operaciones auxiliares)",
+      "match/case (Python 3.10+)"
+    ],
+    "prohibited": [
+      "Lambdas",
+      "Clases (POO)",
+      "Excepciones para control de flujo",
+      "Otros formatos de persistencia (JSON, pickle, etc.)"
+    ]
+  },
+  "metadata": {
+    "course": "Tecnicatura Universitaria en Programación – FRSN",
+    "instructor": "Alberto Cortez",
+    "academic_period": "2025",
+    "creation_date": "2025-01-04",
+    "based_on": "rubrica1.json v1.6 (actualizada para permitir diccionarios y funciones)",
+    "project_version": "2.0 - Diccionarios y Funciones"
+  }
+}
